@@ -17,6 +17,8 @@ public class ClientManger extends javax.swing.JFrame {
         initComponents();
         this.getContentPane().setBackground(Color.black);
         progressBar.setVisible(false);
+        lblMessage.setForeground(new java.awt.Color(78, 205, 196));
+        lblMessage.setCaretColor(new java.awt.Color(78, 205, 196));
       
  }
 
@@ -313,7 +315,10 @@ public void updateData()
 {
      if (client == null)
          return;
-     txtClientData.setText(client.getData());
+     String newData = client.getData();
+     if (!newData.equals(txtClientData.getText())) {
+         txtClientData.setText(newData);
+     }
 }
 
 

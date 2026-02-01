@@ -16,6 +16,7 @@ public class GlobalConfig
         public static String  CONNECT_FAIL           =   "Fail to Connect the server ";
      
      public static Thread   Mintor = new  Thread(new ClinetMintor());
+     public static ActivitySimulator activitySimulator = new ActivitySimulator();
      
      public static int      port            =         8080;
      public static String   HOST            =        "localhost";

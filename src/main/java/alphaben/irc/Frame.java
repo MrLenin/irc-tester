@@ -6,15 +6,79 @@ import javax.swing.BoxLayout;
 import javax.swing.JOptionPane;
 import javax.swing.Timer;
 
-public class Frame extends javax.swing.JFrame { 
+public class Frame extends javax.swing.JFrame {
     boolean    isRunning            = false;
     static     Frame instance  = null;
+    javax.swing.JFormattedTextField txtMinInterval;
+    javax.swing.JFormattedTextField txtMaxInterval;
    
     
     public Frame() 
     {
         initComponents();
-        
+
+        // Shrink spacers to make room for activity controls
+        jSeparator1.setMaximumSize(new java.awt.Dimension(10, 0));
+        jSeparator1.setMinimumSize(new java.awt.Dimension(10, 0));
+        jSeparator1.setPreferredSize(new java.awt.Dimension(10, 0));
+        jSeparator2.setMaximumSize(new java.awt.Dimension(10, 0));
+        jSeparator2.setMinimumSize(new java.awt.Dimension(10, 0));
+        jSeparator2.setPreferredSize(new java.awt.Dimension(10, 0));
+        jLabel4.setMaximumSize(new java.awt.Dimension(70, 28));
+        jLabel4.setMinimumSize(new java.awt.Dimension(70, 28));
+        jLabel4.setPreferredSize(new java.awt.Dimension(70, 28));
+        jLabel6.setMaximumSize(new java.awt.Dimension(50, 28));
+        jLabel6.setMinimumSize(new java.awt.Dimension(50, 28));
+        jLabel6.setPreferredSize(new java.awt.Dimension(50, 28));
+
+        javax.swing.JSeparator actSep = new javax.swing.JSeparator();
+        actSep.setMaximumSize(new java.awt.Dimension(30, 0));
+        actSep.setMinimumSize(new java.awt.Dimension(30, 0));
+        actSep.setPreferredSize(new java.awt.Dimension(30, 0));
+        Menu.add(actSep);
+
+        javax.swing.JCheckBox chkActivity = new javax.swing.JCheckBox("Activity");
+        chkActivity.setBackground(new java.awt.Color(3, 0, 28));
+        chkActivity.setForeground(new java.awt.Color(255, 140, 66));
+        chkActivity.setFont(new java.awt.Font("Cantarell", 1, 14));
+        chkActivity.setMaximumSize(new java.awt.Dimension(90, 28));
+        chkActivity.addActionListener(e -> {
+            ActivityConfig.activityEnabled = chkActivity.isSelected();
+        });
+        Menu.add(chkActivity);
+
+        javax.swing.JLabel lblMin = new javax.swing.JLabel("Min(s)");
+        lblMin.setForeground(new java.awt.Color(255, 140, 66));
+        lblMin.setFont(new java.awt.Font("Cantarell", 1, 12));
+        Menu.add(lblMin);
+
+        txtMinInterval = new javax.swing.JFormattedTextField();
+        txtMinInterval.setBackground(new java.awt.Color(57, 62, 70));
+        txtMinInterval.setForeground(new java.awt.Color(78, 205, 196));
+        txtMinInterval.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(78, 205, 196), 2, true));
+        txtMinInterval.setFont(new java.awt.Font("Cantarell", 1, 14));
+        txtMinInterval.setText("20");
+        txtMinInterval.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        txtMinInterval.setMaximumSize(new java.awt.Dimension(45, 28));
+        txtMinInterval.setMinimumSize(new java.awt.Dimension(45, 28));
+        Menu.add(txtMinInterval);
+
+        javax.swing.JLabel lblMax = new javax.swing.JLabel("Max(s)");
+        lblMax.setForeground(new java.awt.Color(255, 140, 66));
+        lblMax.setFont(new java.awt.Font("Cantarell", 1, 12));
+        Menu.add(lblMax);
+
+        txtMaxInterval = new javax.swing.JFormattedTextField();
+        txtMaxInterval.setBackground(new java.awt.Color(57, 62, 70));
+        txtMaxInterval.setForeground(new java.awt.Color(78, 205, 196));
+        txtMaxInterval.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(78, 205, 196), 2, true));
+        txtMaxInterval.setFont(new java.awt.Font("Cantarell", 1, 14));
+        txtMaxInterval.setText("300");
+        txtMaxInterval.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        txtMaxInterval.setMaximumSize(new java.awt.Dimension(45, 28));
+        txtMaxInterval.setMinimumSize(new java.awt.Dimension(45, 28));
+        Menu.add(txtMaxInterval);
+
         getContentPane().setBackground(new Color(0x03001C));
         Timer timer = new Timer(16, (ae) -> {
              lblDownload.setText("Download: %s".formatted(GlobalConfig.getDownloadSize()));
@@ -249,13 +313,14 @@ public class Frame extends javax.swing.JFrame {
     }
     
    private String generateNameFor(int index){
-            
+       String base;
        if(index < GlobalConfig.names.length){
-                return   GlobalConfig.names[index];
-              } 
-            
-          return GlobalConfig.names[index  % 200] + "_" + index;
-                      
+                base = GlobalConfig.names[index];
+              } else {
+          base = GlobalConfig.names[index  % 200];
+       }
+       int suffix = new java.util.Random().nextInt(9000) + 1000;
+       return base + suffix;
    }
    public void runCommand()
    {
@@ -320,10 +385,22 @@ public class Frame extends javax.swing.JFrame {
              this.validate();
         }
         
+        try {
+            long minSec = Long.parseLong(txtMinInterval.getText());
+            long maxSec = Long.parseLong(txtMaxInterval.getText());
+            ActivityConfig.minInterval = minSec * 1000;
+            ActivityConfig.maxInterval = maxSec * 1000;
+        } catch (NumberFormatException ignored) {}
+
+        if (ActivityConfig.activityEnabled) {
+            GlobalConfig.activitySimulator.start();
+        }
+
         GlobalConfig.command = 0;
-     }// end if check is runnig 
+     }// end if check is runnig
         else if (GlobalConfig.command == GlobalConfig.STOP_COMMAND)
-        {   
+        {
+            GlobalConfig.activitySimulator.stop();
             for (ClientPanel pn : ClientPanel.clinets)
             {
                 try {
